@@ -1036,7 +1036,7 @@ function init(){
     if(isT&&!asP){if(rem<=-1&&!revealing)reveal()}
     else if(rem<=0&&!answered)root.querySelectorAll('button.lq-opt').forEach(function(x){x.disabled=true});
   },200);
-  setTimeout(function(){if(!(loaded.s&&loaded.p)){loadErr='දත්ත තවම ලබාගත නොහැක. සම්බන්ධතාව සහ Firebase rules පරීක්ෂා කරන්න.';lastKey='';render()}},10000);
+  setTimeout(function(){if(!(loaded.s&&loaded.p)&&!loadErr){loadErr='දත්ත තවම ලබාගත නොහැක. සම්බන්ධතාව සහ Firebase rules පරීක්ෂා කරන්න.';lastKey='';render()}},10000);
 }
 init();
 })();
