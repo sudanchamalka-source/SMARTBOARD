@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&family=Nunito:wght@400;600;800&family=Yaldevi:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&family=Nunito:wght@400;600;800&family=Yaldevi:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;800&family=Baloo+Thambi+2:wght@500;700;800&family=Catamaran:wght@500;700;800&family=Gemunu+Libre:wght@400;600;800&family=Abhaya+Libre:wght@400;600;800&family=Noto+Serif+Sinhala:wght@400;600;800&family=Noto+Serif+Tamil:wght@400;600;800&display=swap">
 <title>සුහුරු පුවරු පුහුණුව</title>
 <style>
 :root{--bg:#f5f2ff;--card:#fff;--ink:#1d2040;--muted:#5d6288;--line:#e2ddf6;--accent:#5b4bdb;--ok:#16a34a;--bad:#e11d48;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -303,8 +303,11 @@ div.lq-opt{cursor:default}
 </style>
 <style id="enh">
 /* ===== fonts ===== */
-body{font-family:"Nunito","Noto Sans Sinhala","Iskoola Pota",system-ui,Arial,sans-serif;letter-spacing:.005em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-h1,h2,h3,.taskhead,nav button,.pill,.eyebrow,.clock,.stat b,th,.bubble,.pq-card h3{font-family:"Yaldevi","Nunito","Noto Sans Sinhala","Iskoola Pota",system-ui,sans-serif}
+:root{--fb:"Nunito","Noto Sans Sinhala","Noto Sans Tamil","Iskoola Pota","Latha",system-ui,Arial,sans-serif;--fh:"Yaldevi","Baloo Thambi 2","Nunito","Noto Sans Sinhala","Noto Sans Tamil","Iskoola Pota","Latha",system-ui,sans-serif}
+html[data-font="modern"]{--fb:"Nunito","Noto Sans Sinhala","Noto Sans Tamil","Iskoola Pota","Latha",system-ui,Arial,sans-serif;--fh:"Gemunu Libre","Catamaran","Nunito","Noto Sans Sinhala","Noto Sans Tamil","Iskoola Pota","Latha",system-ui,sans-serif}
+html[data-font="classic"]{--fb:"Noto Serif Sinhala","Noto Serif Tamil","Nunito","Iskoola Pota","Latha",Georgia,serif;--fh:"Abhaya Libre","Noto Serif Tamil","Noto Serif Sinhala","Iskoola Pota","Latha",Georgia,serif}
+body{font-family:var(--fb);letter-spacing:.005em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,.taskhead,nav button,.pill,.eyebrow,.clock,.stat b,th,.bubble,.pq-card h3{font-family:var(--fh)}
 h1{font-weight:700;letter-spacing:0}
 h2{font-weight:700}
 button,input,textarea,select{font-family:inherit}
@@ -373,6 +376,7 @@ nav button{scroll-snap-align:center;flex:none}
 @media(max-width:480px){#bdBtn span{display:none}#bdBtn{padding:12px 14px;font-size:1.1rem;bottom:calc(68px + env(safe-area-inset-bottom,0px))}}
 #bdPanel{position:fixed;left:12px;bottom:calc(116px + env(safe-area-inset-bottom,0px));z-index:30;width:min(92vw,330px);background:var(--card);border:1px solid var(--line);border-top:6px solid #0e7490;border-radius:16px;padding:14px 16px;box-shadow:0 12px 32px #0005;opacity:0;visibility:hidden;transform:translateY(12px) scale(.96);transform-origin:left bottom;transition:opacity .2s,transform .25s,visibility .2s}
 #bdPanel.open{opacity:1;visibility:visible;transform:none}
+#bdFont{width:100%;margin-top:4px}
 .bd-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;flex-wrap:wrap}
 .bd-z{display:flex;align-items:center;gap:6px}
 .bd-z button{margin:0;width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:1.4rem;font-weight:700;cursor:pointer;transition:transform .12s}
@@ -1190,6 +1194,7 @@ $('pqCopy').addEventListener('click',function(){
   <b>🖥️ සුහුරු පුවරු දසුන</b>
   <div class="bd-row"><span>තිරය විශාල කිරීම</span><div class="bd-z"><button type="button" id="bdMinus" aria-label="කුඩා කරන්න">−</button><output id="bdVal">100%</output><button type="button" id="bdPlus" aria-label="විශාල කරන්න">+</button></div></div>
   <div class="bd-row"><button type="button" class="secondary" id="bdAuto">ස්වයංක්‍රීය</button><button type="button" class="secondary" id="bdFs">⛶ පූර්ණ තිරය</button></div>
+  <div class="bd-row"><label for="bdFont">අකුරු වර්ගය / எழுத்துரு</label><select id="bdFont"><option value="">ප්‍රමිත · Yaldevi + Baloo Thambi</option><option value="modern">නූතන · Gemunu + Catamaran</option><option value="classic">සම්ප්‍රදායික · Abhaya + Noto Serif</option></select></div>
   <label class="check"><input type="checkbox" id="bdArrows"><span>ඊතල ‹ › බොත්තම් පෙන්වන්න</span></label>
 </div>
 <button id="bdPrev" class="bd-arrow no-print" type="button" aria-label="පෙර කොටස">‹</button>
@@ -1207,6 +1212,10 @@ function setArrows(on,save){root.classList.toggle('arrows',on);$('bdArrows').che
 var big=window.innerWidth>=1700,sz=lsGet(KZ),sa=lsGet(KA);
 setZ(sz?parseFloat(sz):autoZ(),false);
 setArrows(sa===null?big:sa==='1',false);
+var KF='ssb_font',sf=lsGet(KF)||'';
+if(sf)root.setAttribute('data-font',sf);
+$('bdFont').value=sf;
+$('bdFont').addEventListener('change',function(){var v=this.value;if(v)root.setAttribute('data-font',v);else root.removeAttribute('data-font');lsSet(KF,v||null)});
 /* arrows + wrap go() so prev/next hide at the ends */
 function sync(){var pv=$('bdPrev'),nx=$('bdNext');pv.style.visibility=cur<=0?'hidden':'visible';nx.style.visibility=cur>=panels.length-1?'hidden':'visible'}
 var _go=window.go;
