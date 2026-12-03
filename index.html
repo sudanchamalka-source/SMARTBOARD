@@ -365,6 +365,28 @@ nav button{scroll-snap-align:center;flex:none}
 .foot-qr{display:grid;justify-items:center;gap:8px;margin-bottom:14px}
 @media print{#pqBtn,#pqModal{display:none!important}.panel,.panel>.card,.panel>.guide{animation:none!important}}
 </style>
+<style id="board">
+/* ===== smart board (large screen) mode ===== */
+@media(min-width:1500px){.wrap,main,.navinner{max-width:1360px}}
+#bdBtn{position:fixed;left:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:20;margin:0;border:0;border-radius:30px;padding:10px 16px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(100deg,#0e7490,#15803d);box-shadow:0 6px 18px #0b4f5f55;cursor:pointer;display:flex;gap:6px;align-items:center;transition:transform .2s,box-shadow .2s}
+#bdBtn:hover{transform:translateY(-3px) scale(1.04)}
+@media(max-width:480px){#bdBtn span{display:none}#bdBtn{padding:12px 14px;font-size:1.1rem;bottom:calc(68px + env(safe-area-inset-bottom,0px))}}
+#bdPanel{position:fixed;left:12px;bottom:calc(116px + env(safe-area-inset-bottom,0px));z-index:30;width:min(92vw,330px);background:var(--card);border:1px solid var(--line);border-top:6px solid #0e7490;border-radius:16px;padding:14px 16px;box-shadow:0 12px 32px #0005;opacity:0;visibility:hidden;transform:translateY(12px) scale(.96);transform-origin:left bottom;transition:opacity .2s,transform .25s,visibility .2s}
+#bdPanel.open{opacity:1;visibility:visible;transform:none}
+.bd-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;flex-wrap:wrap}
+.bd-z{display:flex;align-items:center;gap:6px}
+.bd-z button{margin:0;width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:1.4rem;font-weight:700;cursor:pointer;transition:transform .12s}
+.bd-z button:active{transform:scale(.92)}
+.bd-z output{min-width:58px;text-align:center;font-weight:800}
+.bd-arrow{position:fixed;top:50%;z-index:19;margin:0;width:50px;height:92px;border:0;color:#fff;font-size:2.4rem;line-height:1;cursor:pointer;background:color-mix(in srgb,var(--accent) 85%,#000);opacity:.5;transition:opacity .2s;display:none;padding:0}
+html.arrows .bd-arrow{display:block}
+#bdPrev{left:0;border-radius:0 18px 18px 0;transform:translateY(-50%)}
+#bdNext{right:0;border-radius:18px 0 0 18px;transform:translateY(-50%)}
+.bd-arrow:hover,.bd-arrow:active{opacity:.95}
+html.arrows main,html.arrows footer{padding-left:58px;padding-right:58px}
+html.arrows .navinner,html.arrows header .wrap{padding-left:62px;padding-right:62px}
+@media print{#bdBtn,#bdPanel,.bd-arrow{display:none!important}html{zoom:1!important}}
+</style>
 </head>
 <body>
 <header>
@@ -1161,6 +1183,54 @@ $('pqCopy').addEventListener('click',function(){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(ok,function(){$('pqUrl').select()})}
   else{$('pqUrl').select();try{document.execCommand('copy');ok()}catch(e){}}
 });
+})();
+</script>
+<button id="bdBtn" class="no-print" type="button" aria-haspopup="dialog" aria-expanded="false">🖥️ <span>පුවරු දසුන</span></button>
+<div id="bdPanel" class="no-print" role="dialog" aria-label="සුහුරු පුවරු දසුන" aria-hidden="true">
+  <b>🖥️ සුහුරු පුවරු දසුන</b>
+  <div class="bd-row"><span>තිරය විශාල කිරීම</span><div class="bd-z"><button type="button" id="bdMinus" aria-label="කුඩා කරන්න">−</button><output id="bdVal">100%</output><button type="button" id="bdPlus" aria-label="විශාල කරන්න">+</button></div></div>
+  <div class="bd-row"><button type="button" class="secondary" id="bdAuto">ස්වයංක්‍රීය</button><button type="button" class="secondary" id="bdFs">⛶ පූර්ණ තිරය</button></div>
+  <label class="check"><input type="checkbox" id="bdArrows"><span>ඊතල ‹ › බොත්තම් පෙන්වන්න</span></label>
+</div>
+<button id="bdPrev" class="bd-arrow no-print" type="button" aria-label="පෙර කොටස">‹</button>
+<button id="bdNext" class="bd-arrow no-print" type="button" aria-label="ඊළඟ කොටස">›</button>
+<script>
+(function(){
+var root=document.documentElement,KZ='ssb_zoom',KA='ssb_arrows',z=1;
+function $(i){return document.getElementById(i)}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function setZ(v,save){z=Math.max(.8,Math.min(2.4,Math.round(v*10)/10));root.style.zoom=z;$('bdVal').textContent=Math.round(z*100)+'%';if(save)lsSet(KZ,String(z))}
+function autoZ(){root.style.zoom=1;var w=window.innerWidth;return w>=1700?Math.min(1.6,Math.round(w/1366*20)/20):1}
+function setArrows(on,save){root.classList.toggle('arrows',on);$('bdArrows').checked=on;if(save)lsSet(KA,on?'1':'0')}
+/* initial */
+var big=window.innerWidth>=1700,sz=lsGet(KZ),sa=lsGet(KA);
+setZ(sz?parseFloat(sz):autoZ(),false);
+setArrows(sa===null?big:sa==='1',false);
+/* arrows + wrap go() so prev/next hide at the ends */
+function sync(){var pv=$('bdPrev'),nx=$('bdNext');pv.style.visibility=cur<=0?'hidden':'visible';nx.style.visibility=cur>=panels.length-1?'hidden':'visible'}
+var _go=window.go;
+window.go=function(i){_go(i);sync()};
+sync();
+$('bdPrev').addEventListener('click',function(){go(cur-1)});
+$('bdNext').addEventListener('click',function(){go(cur+1)});
+/* panel */
+var panel=$('bdPanel'),btn=$('bdBtn');
+function setOpen(o){panel.classList.toggle('open',o);panel.setAttribute('aria-hidden',o?'false':'true');btn.setAttribute('aria-expanded',o?'true':'false')}
+btn.addEventListener('click',function(){setOpen(!panel.classList.contains('open'))});
+document.addEventListener('click',function(e){if(panel.classList.contains('open')&&!panel.contains(e.target)&&!btn.contains(e.target))setOpen(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false)});
+$('bdPlus').addEventListener('click',function(){setZ(z+.1,true)});
+$('bdMinus').addEventListener('click',function(){setZ(z-.1,true)});
+$('bdAuto').addEventListener('click',function(){lsSet(KZ,null);setZ(autoZ(),false)});
+$('bdArrows').addEventListener('change',function(){setArrows(this.checked,true)});
+var fs=$('bdFs');
+fs.addEventListener('click',function(){
+  if(document.fullscreenElement){document.exitFullscreen()}
+  else if(root.requestFullscreen){root.requestFullscreen().catch(function(){})}
+  else fs.textContent='මෙම බ්‍රවුසරයේ නොහැක';
+});
+document.addEventListener('fullscreenchange',function(){fs.textContent=document.fullscreenElement?'⛶ පූර්ණ තිරයෙන් ඉවත් වන්න':'⛶ පූර්ණ තිරය'});
 })();
 </script>
 </body>
