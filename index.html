@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&family=Nunito:wght@400;600;800&family=Yaldevi:wght@400;600;700&display=swap">
 <title>සුහුරු පුවරු පුහුණුව</title>
 <style>
 :root{--bg:#f5f2ff;--card:#fff;--ink:#1d2040;--muted:#5d6288;--line:#e2ddf6;--accent:#5b4bdb;--ok:#16a34a;--bad:#e11d48;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -301,6 +301,70 @@ div.lq-opt{cursor:default}
 .lq-list tr:hover td{background:none}
 .lq-steps{margin:8px 0;padding-left:22px}
 </style>
+<style id="enh">
+/* ===== fonts ===== */
+body{font-family:"Nunito","Noto Sans Sinhala","Iskoola Pota",system-ui,Arial,sans-serif;letter-spacing:.005em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,.taskhead,nav button,.pill,.eyebrow,.clock,.stat b,th,.bubble,.pq-card h3{font-family:"Yaldevi","Nunito","Noto Sans Sinhala","Iskoola Pota",system-ui,sans-serif}
+h1{font-weight:700;letter-spacing:0}
+h2{font-weight:700}
+button,input,textarea,select{font-family:inherit}
+nav button,button.primary,button.secondary{letter-spacing:0}
+/* ===== slide transitions ===== */
+@keyframes pIn{from{opacity:0;transform:translateX(var(--dx,48px))}to{opacity:1;transform:none}}
+@keyframes cIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.panel.enter-fwd{--dx:56px;animation:pIn .5s cubic-bezier(.22,.9,.3,1) both}
+.panel.enter-back{--dx:-56px;animation:pIn .5s cubic-bezier(.22,.9,.3,1) both}
+.panel.active>.card,.panel.active>.guide{animation:cIn .6s cubic-bezier(.22,.9,.3,1) both}
+.panel.active>:nth-child(2){animation-delay:.07s}.panel.active>:nth-child(3){animation-delay:.14s}.panel.active>:nth-child(4){animation-delay:.21s}.panel.active>:nth-child(5){animation-delay:.28s}.panel.active>:nth-child(n+6){animation-delay:.34s}
+nav button:active,button.primary:active,button.secondary:active{transform:scale(.97)}
+nav button{transition:transform .15s,background .25s,border-color .25s,color .25s,box-shadow .25s}
+nav button.active{box-shadow:0 4px 12px color-mix(in srgb,var(--c) 45%,transparent)}
+/* ===== responsive tabs & layout ===== */
+.bdg:empty{display:none}
+main{overflow-x:hidden;overflow-x:clip}
+.navinner{scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.navinner::-webkit-scrollbar{display:none}
+nav button{scroll-snap-align:center;flex:none}
+@media(min-width:1100px){
+  .navinner{flex-wrap:wrap;justify-content:center;overflow-x:visible;gap:5px 6px;padding:7px 12px;max-width:1360px}
+  nav button{padding:4px 9px;font-size:.82rem;gap:4px;border-width:1.5px;border-radius:10px}
+  nav button.full .bdg{padding:0 6px}
+}
+@media(min-width:700px) and (max-width:1099px){
+  nav button{padding:7px 12px;font-size:.9rem}
+}
+@media(max-width:699px){
+  .navinner{gap:6px;padding:8px 14px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%)}
+  nav button{padding:6px 10px;font-size:.84rem;border-radius:11px}
+  header{padding:24px 10px 78px}
+  .wrap,main{padding-left:10px;padding-right:10px}
+  main{margin-top:16px}
+  .card{padding:16px;border-radius:14px}
+  h2{font-size:1.3rem}
+  .clock{font-size:2.2rem}
+  .steps li{padding-left:52px}
+  .pager{flex-direction:column-reverse}
+  .pager button{width:100%;margin:4px 0}
+  .pager span{display:none}
+  .pill{font-size:.82rem;padding:4px 11px}
+}
+@media(pointer:coarse){nav button{min-height:44px}button.primary,button.secondary{min-height:44px}}
+/* ===== page QR ===== */
+#pqBtn{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;margin:0;border:0;border-radius:30px;padding:10px 16px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(100deg,#5b4bdb,#c2255c);box-shadow:0 6px 18px #2a1f7a55;cursor:pointer;display:flex;gap:6px;align-items:center;transition:transform .2s,box-shadow .2s}
+#pqBtn:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 10px 24px #2a1f7a66}
+@media(max-width:480px){#pqBtn span{display:none}#pqBtn{padding:12px 14px;font-size:1.1rem}}
+#pqModal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:#0b0d2299;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+#pqModal.open{opacity:1;visibility:visible}
+.pq-card{position:relative;width:min(92vw,360px);max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:20px;padding:22px 20px;text-align:center;transform:translateY(18px) scale(.95);transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}
+#pqModal.open .pq-card{transform:none}
+.pq-card h3{margin:4px 30px 12px}
+.pq-x{position:absolute;right:8px;top:8px;margin:0;width:40px;height:40px;border-radius:50%;border:0;background:color-mix(in srgb,var(--accent) 12%,var(--card));color:var(--ink);font-size:1.1rem;cursor:pointer}
+.pq-qr svg{display:block;width:100%;max-width:260px;margin:0 auto;border-radius:12px;border:1px solid var(--line)}
+.pq-qr.sm svg{max-width:150px}
+.pq-card input{margin:12px 0 4px;text-align:center;font-size:.85rem}
+.foot-qr{display:grid;justify-items:center;gap:8px;margin-bottom:14px}
+@media print{#pqBtn,#pqModal{display:none!important}.panel,.panel>.card,.panel>.guide{animation:none!important}}
+</style>
 </head>
 <body>
 <header>
@@ -485,7 +549,7 @@ div.lq-opt{cursor:default}
 
 <div class="card no-print"><b>ඔබගේ පුහුණු ප්‍රගතිය</b><div class="progressbar"><span id="progressFill"></span></div><span id="progressText" class="small">0% කාර්යයන් සම්පූර්ණයි</span></div>
 </main>
-<footer>සුහුරු පුවරු පුහුණු පාඩම | පාසල් නායකත්ව හා ගුරු වෘත්තීය සංවර්ධනය සඳහා</footer>
+<footer><div class="foot-qr"><div id="fqQr" class="pq-qr sm"></div><div class="small">මෙම පිටුව ජංගම දුරකථනයෙන් විවෘත කිරීමට QR කේතය ස්කෑන් කරන්න.</div></div>සුහුරු පුවරු පුහුණු පාඩම | පාසල් නායකත්ව හා ගුරු වෘත්තීය සංවර්ධනය සඳහා</footer>
 <script>
 const E={edu:'🌍',intro:'🏠',setup:'🔌',ops:'🧩',basics:'👆',compare:'⚖️',teaching:'🧑‍🏫',apps:'🌐',admin:'🏫',practice:'🏆',safety:'🛡️',assessment:'📝',plan:'🗓️',quiz:'🎮'};
 const navButtons=[...document.querySelectorAll('nav button')],panels=[...document.querySelectorAll('.panel')];
@@ -495,7 +559,7 @@ document.querySelector('nav').insertAdjacentHTML('beforeend','<div class="topbar
 document.querySelectorAll('table').forEach(t=>{const w=document.createElement('div');w.style.overflowX='auto';t.replaceWith(w);w.append(t)});
 navButtons.forEach((b,i)=>{b.insertAdjacentHTML('afterbegin','<span aria-hidden="true">'+E[b.dataset.tab]+'</span>');b.insertAdjacentHTML('beforeend','<small class="bdg"></small>');b.addEventListener('click',()=>go(i))});
 panels.forEach((p,i)=>p.insertAdjacentHTML('beforeend','<div class="pager no-print">'+(i?'<button class="secondary" data-go="'+(i-1)+'">← පෙර කොටස</button>':'<span></span>')+(i<panels.length-1?'<button class="primary" data-go="'+(i+1)+'">ඊළඟ කොටස →</button>':'<span></span>')+'</div>'));
-function go(i){if(i<0||i>=panels.length)return;cur=i;navButtons.forEach((b,k)=>b.classList.toggle('active',k===i));panels.forEach((p,k)=>p.classList.toggle('active',k===i));const n=document.getElementById('nav'),b=navButtons[i];n.scrollTo({left:b.offsetLeft-n.clientWidth/2+b.clientWidth/2,behavior:'smooth'});scrollTo({top:0,behavior:'smooth'});}
+function go(i){if(i<0||i>=panels.length)return;const dir=i>cur?'enter-fwd':'enter-back';cur=i;navButtons.forEach((b,k)=>b.classList.toggle('active',k===i));panels.forEach((p,k)=>p.classList.toggle('active',k===i));{const np=panels[i];np.classList.remove('enter-fwd','enter-back');void np.offsetWidth;np.classList.add(dir)}const n=document.getElementById('nav'),b=navButtons[i];n.scrollTo({left:b.offsetLeft-n.clientWidth/2+b.clientWidth/2,behavior:'smooth'});scrollTo({top:0,behavior:'smooth'});}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(+g.dataset.go)});
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
 const press=(el,fn)=>{el.tabIndex=0;el.addEventListener('click',fn);el.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();fn()}})};
@@ -1053,6 +1117,51 @@ function init(){
 init();
 })();
 
+</script>
+<button id="pqBtn" class="no-print" type="button" aria-haspopup="dialog">📱 <span>පිටුවේ QR</span></button>
+<div id="pqModal" role="dialog" aria-modal="true" aria-labelledby="pqTitle" aria-hidden="true">
+  <div class="pq-card">
+    <button type="button" class="pq-x" id="pqClose" aria-label="වසන්න">✕</button>
+    <h3 id="pqTitle">QR කේතය ස්කෑන් කර පිටුව විවෘත කරන්න</h3>
+    <div class="pq-qr" id="pqQr"></div>
+    <input id="pqUrl" readonly aria-label="පිටුවේ සබැඳිය">
+    <p class="small" id="pqNote"></p>
+    <button type="button" class="primary" id="pqCopy">සබැඳිය පිටපත් කරන්න</button>
+  </div>
+</div>
+<script>
+(function(){
+var url=location.href.split('#')[0];
+function $(i){return document.getElementById(i)}
+function qrSvg(u){
+  if(typeof qrcode!=='function')return null;
+  try{
+    var q=qrcode(0,'M');q.addData(u);q.make();
+    var n=q.getModuleCount(),m=4,d='';
+    for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+m)+' '+(r+m)+'h1v1h-1z';
+    var s=n+2*m;
+    return '<svg viewBox="0 0 '+s+' '+s+'" role="img" aria-label="පිටුවේ QR කේතය" shape-rendering="crispEdges"><rect width="'+s+'" height="'+s+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
+  }catch(e){return null}
+}
+function fill(el){var s=qrSvg(url);el.innerHTML=s||'<p class="small">QR කේතය සෑදිය නොහැකි විය.</p>'}
+var modal=$('pqModal'),btn=$('pqBtn'),done=false;
+fill($('fqQr'));
+function open(){
+  if(!done){fill($('pqQr'));$('pqUrl').value=url;done=true;
+    if(location.protocol==='file:')$('pqNote').textContent='මෙය පරීක්ෂණ ගොනුවකි. QR කේතය ක්‍රියා කරන්නේ පිටුව අන්තර්ජාලයේ (GitHub Pages) පළ කළ පසුවය.'}
+  modal.classList.add('open');modal.setAttribute('aria-hidden','false');$('pqClose').focus();
+}
+function close(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');btn.focus()}
+btn.addEventListener('click',open);
+$('pqClose').addEventListener('click',close);
+modal.addEventListener('click',function(e){if(e.target===modal)close()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('open'))close()});
+$('pqCopy').addEventListener('click',function(){
+  var b=this,ok=function(){b.textContent='පිටපත් කළා ✔';setTimeout(function(){b.textContent='සබැඳිය පිටපත් කරන්න'},1800)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(ok,function(){$('pqUrl').select()})}
+  else{$('pqUrl').select();try{document.execCommand('copy');ok()}catch(e){}}
+});
+})();
 </script>
 </body>
 </html>
