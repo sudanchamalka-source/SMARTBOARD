@@ -734,7 +734,7 @@ function teamSelect(){
 /* ---------- builders ---------- */
 function build(){
   if(!db)return '<div class="callout">Firebase සැකසුම් තවම ඇතුළත් කර නැත. firebase-config.js ගොනුවේ ඔබගේ Firebase project විස්තර ඇතුළත් කරන්න (README බලන්න).</div>';
-  return ((isT&&!asP)?buildT():buildP())+'<div id="lqMsg" class="fb" aria-live="polite"></div>'+authHtml();
+  return ((isT&&!asP)?buildT():buildP())+'<div id="lqMsg" class="fb" aria-live="polite"></div>';
 }
 function buildT(){
   var h='<div class="lq-bar"><b>ගුරු පාලක පුවරුව</b><button class="secondary" data-act="pv">සහභාගී දසුන පරීක්ෂා කරන්න</button></div>';
@@ -747,7 +747,7 @@ function buildT(){
     +'<div><label for="lqTeams">කණ්ඩායම් ගණන (ගුරුවරයා තෝරන්න)</label>'+teamSelect()+'<div id="lqBoard"></div></div></div>'
     +'<p class="lead" id="lqJoined"></p><button class="primary" id="lqStart" data-act="start" disabled>ක්විස් ආරම්භ කරන්න ▶</button>'
     +'<ol class="lq-steps small"><li>සහභාගිවන්නන් QR කේතය ස්කෑන් කරයි.</li><li>නම, දුරකථන අංකය සහ කණ්ඩායම ලබාදී සම්බන්ධ වේ.</li><li>සියලු දෙනා සම්බන්ධ වූ පසු ආරම්භ කරන්න. එක් ප්‍රශ්නයකට තත්පර '+DUR+'යි.</li></ol>'
-    +'<details class="c4"><summary>සම්බන්ධ වූවන්ගේ ලැයිස්තුව</summary><div id="lqList"></div><button class="secondary" data-act="copy">ලැයිස්තුව පිටපත් කරන්න</button></details>';
+    +'<p class="small">සහභාගිවන්නන්ගේ දුරකථන අංක බැලීමට Firebase Console → Realtime Database → contacts බලන්න.</p>';
   }
   if(S.phase==='q'){
     return h+qHead()+clockHtml()+optsHtml('view')+'<p class="lead" id="lqAns"></p><button class="primary" data-act="reveal">දැන් පිළිතුර පෙන්වන්න</button>';
@@ -760,7 +760,7 @@ function buildT(){
     +'<button class="primary" data-act="next">'+(last?'අවසන් ප්‍රතිඵල පෙන්වන්න 🏆':'ඊළඟ ප්‍රශ්නය →')+'</button>';
   }
   if(S.phase==='final'){
-    return h+finalHtml(-1)+'<details class="c4"><summary>සම්බන්ධ වූවන්ගේ ලැයිස්තුව</summary><div id="lqList"></div><button class="secondary" data-act="copy">ලැයිස්තුව පිටපත් කරන්න</button></details>'
+    return h+finalHtml(-1)+'<p class="small">සහභාගිවන්නන්ගේ දුරකථන අංක බැලීමට Firebase Console → Realtime Database → contacts බලන්න.</p>'
     +'<p><button class="secondary" data-act="reset">නව ක්විස් එකක් (යළි සකසන්න)</button></p>';
   }
   return h;
@@ -972,8 +972,6 @@ root.addEventListener('click',function(e){
   else if(a==='next')nextQ();
   else if(a==='reset')resetQuiz(b);
   else if(a==='copy')copyList();
-  else if(a==='tlogin')tlogin();
-  else if(a==='tlogout')auth.signOut();
 });
 root.addEventListener('input',function(e){
   if(e.target.id==='lqName')draft.name=e.target.value;
@@ -1009,15 +1007,6 @@ function onPlayers(snap){
 function onErr(e){loadErr='දත්ත ලබාගැනීමේ දෝෂයක් ('+(e&&e.code||'unknown')+').';render()}
 
 function baseUrl(){return location.origin+location.pathname+'#quiz'}
-function authHtml(){
-  if(!auth)return '';
-  if(isT)return '<p class="small">ගුරුවරයා ලෙස පිවිසී ඇත. <button class="secondary" data-act="tlogout">පිටවන්න</button></p>';
-  return '<details class="c4"><summary>ගුරු පිවිසුම</summary><div class="row"><div><label for="lqEmail">විද්‍යුත් තැපැල්</label><input id="lqEmail" type="email" autocomplete="username"></div><div><label for="lqPw">මුරපදය</label><input id="lqPw" type="password" autocomplete="current-password"></div></div><button class="primary" data-act="tlogin">පිවිසෙන්න</button></details>';
-}
-async function tlogin(){
-  var em=((g('lqEmail')||{}).value||'').trim(),pw=(g('lqPw')||{}).value||'';
-  try{await auth.signInWithEmailAndPassword(em,pw)}catch(e){msg('පිවිසීම අසාර්ථකයි. විද්‍යුත් තැපෑල සහ මුරපදය පරීක්ෂා කරන්න.')}
-}
 function listen(path,fn){var r=db.ref(path);var h=r.on('value',fn,onErr);offs.push(function(){r.off('value',h)})}
 function subscribe(){
   offs.forEach(function(f){f()});offs=[];
@@ -1026,19 +1015,19 @@ function subscribe(){
   listen('players',onPlayers);
   if(isT){
     listen('answers',function(s){A=s.val()||{};render()});
-    listen('contacts',function(s){C=s.val()||{};render()});
   }
 }
 function init(){
   var cfg=window.FIREBASE_CONFIG;
   if(typeof firebase==='undefined'||!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey)){render();return}
   try{firebase.initializeApp(cfg);db=firebase.database();auth=firebase.auth()}catch(e){db=null;render();return}
-  if(location.hash==='#quiz'){try{go(document.querySelectorAll('.panel').length-1)}catch(e){}}
+  window.addEventListener('hashchange',function(){location.reload()});
+  if(location.hash==='#quiz'||location.hash==='#host'){try{go(document.querySelectorAll('.panel').length-1)}catch(e){}}
   stRef=db.ref('quiz/state');
   auth.onAuthStateChanged(function(u){
     if(!u){auth.signInAnonymously().catch(function(e){loadErr='Firebase Authentication දෝෂය ('+e.code+'). Anonymous පිවිසුම සක්‍රීය කර ඇත්දැයි බලන්න.';lastKey='';render()});return}
-    uid=u.uid;isT=false;
-    db.ref('admins/'+uid).once('value').then(function(s){isT=s.val()===true},function(){isT=false}).then(function(){lastKey='';subscribe();render()});
+    uid=u.uid;isT=(location.hash==='#host');
+    lastKey='';subscribe();render();
   });
   setInterval(function(){
     if(!S||S.phase!=='q')return;
