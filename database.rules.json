@@ -1,6 +1,9 @@
 {
   "rules": {
-    "quiz": { ".read": "auth != null", ".write": "auth != null" },
+    "quiz": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
     "players": {
       ".read": "auth != null",
       "$uid": {
@@ -18,7 +21,11 @@
       ".read": "auth != null",
       "$uid": {
         ".write": "auth != null && auth.uid === $uid",
-        "a": { "$q": { ".validate": "newData.child('c').isNumber() && newData.child('t').isNumber()" } }
+        "a": {
+          "$q": {
+            ".validate": "newData.child('c').isNumber() && newData.child('t').isNumber()"
+          }
+        }
       }
     }
   }
