@@ -653,6 +653,7 @@ if(!root)return;
 var DUR=20;
 var OC=['#e11d48','#1d5fd1','#d97706','#16a34a'],OL=['A','B','C','D'];
 var TEAMS=[['රතු','#e11d48'],['නිල්','#1d5fd1'],['කොළ','#16a34a'],['තැඹිලි','#ea6a12'],['දම්','#7c3aed'],['ලා නිල්','#0e9aa7'],['රෝස','#db2777'],['දුඹුරු','#92400e'],['අළු','#475569'],['ලා කොළ','#65a30d']];
+function tn(i){var n=(typeof S!=='undefined'&&S&&S.names)?S.names[i]:'';n=n?String(n).trim():'';return n||(TEAMS[i]||TEAMS[0])[0]}
 var Q=[
 {q:'සුහුරු පුවරුවේ “මොළය” ලෙස හැඳින්වෙන, යෙදුම් සහ ගොනු පාලනය කරන ප්‍රධාන මෘදුකාංගය කුමක්ද?',o:['Marker පෑන','මෙහෙයුම් පද්ධතිය (OS)','HDMI කේබලය','ස්ටයිලස් පෑන'],a:1,e:'OS (Android හෝ Windows) පුවරුවේ යෙදුම්, ගොනු, ස්පර්ශය සහ ශබ්දය කළමනාකරණය කරයි.'},
 {q:'OPS යනු කුමක්ද?',o:['පුවරුව පිරිසිදු කරන ද්‍රව්‍යයක්','වීඩියෝ ගොනු ආකෘතියක්','පුවරුවේ තව්වට (slot) ඇතුල් කරන කුඩා පරිගණක මොඩියුලයක් (Windows)','ශබ්දය වැඩි කරන බොත්තමක්'],a:2,e:'OPS මොඩියුලය පුවරුවේ පසුපස ඇති සම්මත තව්වට ඇතුල් කර Windows ධාවනය කරයි.'},
@@ -700,7 +701,7 @@ function compute(upTo){
   ind.sort(function(a,b){return b.pts-a.pts});
   return {board:T,top:ind.slice(0,5)};
 }
-function chip(t){var T=TEAMS[t]||TEAMS[0];return '<span class="lq-chip" style="--tc:'+T[1]+'">'+esc(T[0])+' කණ්ඩායම</span>'}
+function chip(t){var T=TEAMS[t]||TEAMS[0];return '<span class="lq-chip" style="--tc:'+T[1]+'">'+esc(tn(t))+' කණ්ඩායම</span>'}
 function boardHtml(b,o){
   o=o||{};
   var mx=1;b.forEach(function(x){if(x.avg>mx)mx=x.avg});
@@ -709,7 +710,7 @@ function boardHtml(b,o){
     var mine=o.mine===x.t?' me':'';
     var right=o.lobby?'<b>'+x.n+'</b><small>සාමාජිකයන්</small>':'<b>'+x.avg+'</b><small>සාමාන්‍ය ලකුණු · සාමාජික '+x.n+'</small>';
     var w=o.lobby?0:Math.round(x.avg/mx*100);
-    return '<div class="lq-row'+mine+'" style="--tc:'+T[1]+'"><span class="lq-rank">'+(o.lobby?(x.t+1):(i+1))+'</span><div class="lq-rb"><b>'+esc(T[0])+' කණ්ඩායම</b>'+(o.lobby?'':'<span class="lq-track"><i style="width:'+w+'%"></i></span>')+'</div><div class="lq-sc">'+right+'</div></div>';
+    return '<div class="lq-row'+mine+'" style="--tc:'+T[1]+'"><span class="lq-rank">'+(o.lobby?(x.t+1):(i+1))+'</span><div class="lq-rb"><b>'+esc(tn(x.t))+' කණ්ඩායම</b>'+(o.lobby?'':'<span class="lq-track"><i style="width:'+w+'%"></i></span>')+'</div><div class="lq-sc">'+right+'</div></div>';
   }).join('')+'</div>';
 }
 function qHead(){return '<div class="lq-qno">ප්‍රශ්නය '+(S.q+1)+' / '+Q.length+'</div><div class="lq-qtext">'+esc(Q[S.q].q)+'</div>'}
@@ -724,6 +725,11 @@ function optsHtml(mode,pick){
     if(mode==='reveal'&&pick===i&&i!==qd.a)cls=cls.replace(' no','');
     return '<'+tag+' class="'+cls+'" style="--oc:'+OC[i]+'"'+att+'><b>'+OL[i]+'</b><span>'+esc(t)+'</span></'+tag+'>';
   }).join('')+'</div>';
+}
+function nameEditor(){
+  var h='<h3>කණ්ඩායම් නම්</h3><div class="row">';
+  for(var i=0;i<S.teams;i++)h+='<div><label for="lqN'+i+'">'+(i+1)+' වන කණ්ඩායම</label><input id="lqN'+i+'" maxlength="20" value="'+esc((S.names&&S.names[i])||'')+'" placeholder="'+esc(TEAMS[i][0])+'"></div>';
+  return h+'</div><p><button class="secondary" data-act="names">නම් සුරකින්න</button></p><div class="small">හිස්ව තැබුවහොත් පෙරනිමි වර්ණ නම භාවිතා වේ.</div>';
 }
 function teamSelect(){
   var h='<select id="lqTeams" aria-label="කණ්ඩායම් ගණන">';
@@ -744,7 +750,7 @@ function buildT(){
   }
   if(S.phase==='lobby'){
     return h+'<div class="lq-grid2"><div class="lq-qrbox"><div id="lqQr"></div><label for="lqUrl">සම්බන්ධ වීමේ සබැඳිය</label><input id="lqUrl" value="'+esc(S.joinUrl||'')+'" placeholder="Claude හි ශෙයාර් කළ සබැඳිය මෙහි දමන්න"><div class="small">මෙම සබැඳියෙන් QR කේතය සෑදේ (ස්වයංක්‍රීයව පිරවේ).</div></div>'
-    +'<div><label for="lqTeams">කණ්ඩායම් ගණන (ගුරුවරයා තෝරන්න)</label>'+teamSelect()+'<div id="lqBoard"></div></div></div>'
+    +'<div><label for="lqTeams">කණ්ඩායම් ගණන (ගුරුවරයා තෝරන්න)</label>'+teamSelect()+nameEditor()+'<div id="lqBoard"></div></div></div>'
     +'<p class="lead" id="lqJoined"></p><button class="primary" id="lqStart" data-act="start" disabled>ක්විස් ආරම්භ කරන්න ▶</button>'
     +'<ol class="lq-steps small"><li>සහභාගිවන්නන් QR කේතය ස්කෑන් කරයි.</li><li>නම, දුරකථන අංකය සහ කණ්ඩායම ලබාදී සම්බන්ධ වේ.</li><li>සියලු දෙනා සම්බන්ධ වූ පසු ආරම්භ කරන්න. එක් ප්‍රශ්නයකට තත්පර '+DUR+'යි.</li></ol>'
     +'<p class="small">සහභාගිවන්නන්ගේ දුරකථන අංක බැලීමට Firebase Console → Realtime Database → contacts බලන්න.</p>';
@@ -769,13 +775,13 @@ function finalHtml(mine){
   var b=S.board||[],med=['🥇','🥈','🥉'];
   var h='<h3>🏆 හොඳම කණ්ඩායම්</h3><div class="lq-pod">'+b.slice(0,3).map(function(x,i){
     var T=TEAMS[x.t];
-    return '<div style="--tc:'+T[1]+'"><div class="m">'+med[i]+'</div><b>'+esc(T[0])+' කණ්ඩායම</b><div>සාමාන්‍ය ලකුණු '+x.avg+'</div><small>සාමාජික '+x.n+'</small></div>';
+    return '<div style="--tc:'+T[1]+'"><div class="m">'+med[i]+'</div><b>'+esc(tn(x.t))+' කණ්ඩායම</b><div>සාමාන්‍ය ලකුණු '+x.avg+'</div><small>සාමාජික '+x.n+'</small></div>';
   }).join('')+'</div>';
   h+='<h3>සම්පූර්ණ ශ්‍රේණිගත කිරීම</h3>'+boardHtml(b,{mine:mine});
   if(S.top&&S.top.length){
     h+='<h3>හොඳම තනි සහභාගිවන්නන්</h3><div class="lq-board">'+S.top.map(function(x,i){
       var T=TEAMS[x.team]||TEAMS[0];
-      return '<div class="lq-row" style="--tc:'+T[1]+'"><span class="lq-rank">'+(i+1)+'</span><div class="lq-rb"><b>'+esc(x.name)+'</b><span class="small">'+esc(T[0])+' කණ්ඩායම</span></div><div class="lq-sc"><b>'+x.pts+'</b><small>ලකුණු</small></div></div>';
+      return '<div class="lq-row" style="--tc:'+T[1]+'"><span class="lq-rank">'+(i+1)+'</span><div class="lq-rb"><b>'+esc(x.name)+'</b><span class="small">'+esc(tn(x.team))+' කණ්ඩායම</span></div><div class="lq-sc"><b>'+x.pts+'</b><small>ලකුණු</small></div></div>';
     }).join('')+'</div>';
   }
   return h;
@@ -785,7 +791,7 @@ function joinForm(){
   if(!uid)return h+'<p class="fb" style="color:var(--bad)">සම්බන්ධ වීමට Claude ගිණුමකින් ඇතුල් වී සිටිය යුතුයි.</p>';
   h+='<div class="row"><div><label for="lqName">ඔබගේ නම</label><input id="lqName" autocomplete="name" value="'+esc(draft.name)+'" maxlength="40"></div><div><label for="lqPhone">දුරකථන අංකය</label><input id="lqPhone" inputmode="tel" autocomplete="tel" value="'+esc(draft.phone)+'" maxlength="16" placeholder="07XXXXXXXX"></div></div>';
   h+='<h3>ඔබගේ කණ්ඩායම තෝරන්න</h3><div class="lq-teams">';
-  for(var i=0;i<S.teams;i++)h+='<button class="lq-tbtn'+(draft.team===i?' on':'')+'" style="--tc:'+TEAMS[i][1]+'" data-act="team" data-i="'+i+'">'+esc(TEAMS[i][0])+'</button>';
+  for(var i=0;i<S.teams;i++)h+='<button class="lq-tbtn'+(draft.team===i?' on':'')+'" style="--tc:'+TEAMS[i][1]+'" data-act="team" data-i="'+i+'">'+esc(tn(i))+'</button>';
   h+='</div><div id="lqErr" class="fb" style="color:var(--bad)"></div><button class="primary" id="lqJoin" data-act="join">සම්බන්ධ වන්න</button>';
   return h;
 }
@@ -845,7 +851,7 @@ function patch(){
   var st=g('lqStart');if(st)st.disabled=joinedCount()<1;
   if((el=g('lqAns')))el.textContent='පිළිතුරු දුන්නේ '+answeredCount()+' / '+joinedCount()+' දෙනෙක්';
   if((el=g('lqList'))){
-    var rows=[];for(var id in P){var p=P[id];if(p.session!==S.session)continue;var c=C[id]||{};rows.push('<tr><td>'+esc(p.name)+'</td><td>'+esc(c.phone||'')+'</td><td>'+esc((TEAMS[p.team]||['?'])[0])+'</td></tr>')}
+    var rows=[];for(var id in P){var p=P[id];if(p.session!==S.session)continue;var c=C[id]||{};rows.push('<tr><td>'+esc(p.name)+'</td><td>'+esc(c.phone||'')+'</td><td>'+esc(TEAMS[p.team]?tn(p.team):'?')+'</td></tr>')}
     el.innerHTML=rows.length?'<table class="lq-list"><tr><th>නම</th><th>දුරකථනය</th><th>කණ්ඩායම</th></tr>'+rows.join('')+'</table>':'<p class="small">තවම කිසිවෙක් සම්බන්ධ වී නැත.</p>';
   }
   drawQr();
@@ -866,7 +872,7 @@ function viewKey(){
   if(!db)return 'nodb';
   var base=(isT&&!asP)?'T':'P',ready=(loaded.s&&loaded.p)?1:0;
   if(!S)return base+'|none|'+ready;
-  var k=base+'|'+S.phase+'|'+S.q+'|'+S.teams+'|'+S.session+'|'+ready;
+  var k=base+'|'+S.phase+'|'+S.q+'|'+S.teams+'|'+S.session+'|'+ready+'|'+JSON.stringify(S.names||'');
   if(base==='P')k+='|'+(joined()?1:0)+'|'+(answered?1:0);
   return k;
 }
@@ -886,6 +892,11 @@ async function createState(){
 }
 async function setTeams(n){
   try{await stRef.update({teams:n})}catch(e){msg('කණ්ඩායම් ගණන වෙනස් කළ නොහැකි විය.')}
+}
+async function saveNames(){
+  var o={},any=false;
+  for(var i=0;i<S.teams;i++){var el=g('lqN'+i);var v=el?el.value.trim().slice(0,20):'';if(v){o[i]=v;any=true}}
+  try{await stRef.child('names').set(any?o:null);msg('කණ්ඩායම් නම් සුරැකුවා.')}catch(e){msg('නම් සුරැකිය නොහැකි විය.')}
 }
 async function setUrl(v){
   try{await stRef.update({joinUrl:v.trim()})}catch(e){msg('සබැඳිය සුරැකිය නොහැකි විය.')}
@@ -919,7 +930,7 @@ async function resetQuiz(btn){
     return;
   }
   confirmReset=false;
-  try{await stRef.set({phase:'lobby',teams:S.teams,q:-1,dur:DUR,session:newId(),joinUrl:S.joinUrl||baseUrl()})}catch(e){msg('යළි සැකසිය නොහැකි විය.')}
+  try{await stRef.set({phase:'lobby',teams:S.teams,q:-1,dur:DUR,session:newId(),joinUrl:S.joinUrl||baseUrl(),names:S.names||null})}catch(e){msg('යළි සැකසිය නොහැකි විය.')}
 }
 async function join(){
   var err=g('lqErr'),btn=g('lqJoin');
@@ -951,7 +962,7 @@ async function answer(i){
 }
 function copyList(){
   var lines=['නම,දුරකථනය,කණ්ඩායම'];
-  for(var id in P){var p=P[id];if(S&&p.session!==S.session)continue;var c=C[id]||{};lines.push([p.name,c.phone||'',(TEAMS[p.team]||['?'])[0]].map(function(x){return '"'+String(x).replace(/"/g,'""')+'"'}).join(','))}
+  for(var id in P){var p=P[id];if(S&&p.session!==S.session)continue;var c=C[id]||{};lines.push([p.name,c.phone||'',(TEAMS[p.team]?tn(p.team):'?')].map(function(x){return '"'+String(x).replace(/"/g,'""')+'"'}).join(','))}
   var txt=lines.join('\n');
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(txt).then(function(){msg('ලැයිස්තුව පිටපත් කළා.')},function(){msg('පිටපත් කළ නොහැක. ලැයිස්තුව අතින් තෝරා පිටපත් කරන්න.')});
@@ -972,6 +983,7 @@ root.addEventListener('click',function(e){
   else if(a==='next')nextQ();
   else if(a==='reset')resetQuiz(b);
   else if(a==='copy')copyList();
+  else if(a==='names')saveNames();
 });
 root.addEventListener('input',function(e){
   if(e.target.id==='lqName')draft.name=e.target.value;
